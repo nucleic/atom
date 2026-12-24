@@ -371,6 +371,15 @@ AtomList_ass_subscript( AtomList* self, PyObject* key, PyObject* value )
 }
 
 
+PyObject*
+AtomList_get_atom( AtomList* self, void* context )
+{
+    if ( self->pointer->is_null() )
+        Py_RETURN_NONE;
+    return cppy::incref( pyobject_cast( self->pointer->data() ) );
+}
+
+
 PyDoc_STRVAR( a_append_doc,
 "L.append(object) -- append object to end" );
 
@@ -390,6 +399,11 @@ static PyMethodDef AtomList_methods[] = {
 };
 
 
+static PyGetSetDef AtomList_getset[] = {
+    { "_atom", ( getter )AtomList_get_atom, 0, "Get the atom to which the list is bound." },
+    { 0 }  /* sentinel */
+};
+
 
 static PyType_Slot AtomList_Type_slots[] = {
     { Py_tp_base, void_cast( &PyList_Type ) },                      /* tp_base */
@@ -398,6 +412,7 @@ static PyType_Slot AtomList_Type_slots[] = {
     { Py_tp_traverse, void_cast( AtomList_traverse ) },             /* tp_traverse */
     { Py_tp_clear, void_cast( AtomList_clear ) },                   /* tp_clear */
     { Py_tp_methods, void_cast( AtomList_methods ) },               /* tp_methods */
+    { Py_tp_getset, void_cast( AtomList_getset ) },                 /* tp_getset */
     { Py_sq_ass_item, void_cast( AtomList_ass_item ) },             /* sq_ass_item */
     { Py_sq_inplace_concat, void_cast( AtomList_inplace_concat ) }, /* sq_ass_item */
     { Py_mp_ass_subscript, void_cast( AtomList_ass_subscript ) },   /* mp_ass_subscript */
