@@ -20,16 +20,16 @@ class T(Atom):
 # ty treats the class-level descriptor and instance-level value as a stricter
 # `type[type[...]]` exactness boundary than mypy/pyrefly, so the semantic checks are
 # intentionally ignored for ty until the upstream checker matches the runtime model.
-assert_type(T.m, Subclass[type[A]])  # ty: ignore[type-assertion-failure]
-assert_type(T().m, type[A])  # ty: ignore[type-assertion-failure]
+assert_type(T.m, Subclass[type[A]])
+assert_type(T().m, type[A])
 
 
 class T2(Atom):
     m = Subclass((int, A), B)
 
 
-assert_type(T2.m, Subclass[type[int | A]])  # ty: ignore[type-assertion-failure]
-assert_type(T2().m, type[int | A])  # ty: ignore[type-assertion-failure]
+assert_type(T2.m, Subclass[type[int | A]])
+assert_type(T2().m, type[int | A])
 
 
 def resolve1() -> Type[A]:
@@ -44,16 +44,16 @@ class T3(Atom):
     m = ForwardSubclass(resolve1)
 
 
-assert_type(T3.m, ForwardSubclass[type[A]])  # ty: ignore[type-assertion-failure]
-assert_type(T3().m, type[A])  # ty: ignore[type-assertion-failure]
+assert_type(T3.m, ForwardSubclass[type[A]])
+assert_type(T3().m, type[A])
 
 
 class T4(Atom):
     m = ForwardSubclass(resolve2)
 
 
-assert_type(T4.m, ForwardSubclass[type[A]])  # ty: ignore[type-assertion-failure]
-assert_type(T4().m, type[A])  # ty: ignore[type-assertion-failure]
+assert_type(T4.m, ForwardSubclass[type[A]])
+assert_type(T4().m, type[A])
 
 
 def resolve3() -> tuple[Type[int], Type[A]]:
@@ -64,5 +64,5 @@ class T5(Atom):
     m = ForwardSubclass(resolve3)
 
 
-assert_type(T5.m, ForwardSubclass[type[int | A]])  # ty: ignore[type-assertion-failure]
-assert_type(T5().m, type[int | A])  # ty: ignore[type-assertion-failure]
+assert_type(T5.m, ForwardSubclass[type[int | A]])
+assert_type(T5().m, type[int | A])
