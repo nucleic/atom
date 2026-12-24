@@ -692,3 +692,26 @@ def test_validate_seq_refcnt():
     gc.collect()
     assert sys.getrefcount(a) == rca
     assert sys.getrefcount(b) == rcb
+
+
+def test_list_atom():
+    class Obj(Atom):
+        items = List(int)
+        citems = ContainerList(int)
+
+    a = Obj(items=[1, 2], citems=[3, 4])
+    assert a.items._atom is a
+    assert a.citems._atom is a
+
+    b = Obj(items=[2, 4])
+    assert b.items._atom is b
+    with pytest.raises(AttributeError) as excinfo:
+        b.items._atom = a
+    assert "is not writable" in excinfo.exconly()
+
+    a_items = a.items
+    a_citems = a.citems
+    del a
+    gc.collect()
+    assert a_items._atom is None
+    assert a_citems._atom is None
