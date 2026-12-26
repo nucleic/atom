@@ -7,24 +7,32 @@
 # --------------------------------------------------------------------------------------
 from .catom import DefaultValue, Member, Validate
 
+AUTO = object()
+
 
 class Enum(Member):
     """A member where the value can be one in a sequence of items."""
 
     __slots__ = ()
 
-    def __init__(self, *items):
+    def __init__(self, *items, default=AUTO):
         """Initialize an Enum.
 
         Parameters
         ----------
         *items
             The allowed values which can be assigned to the enum.
+        default
+            The default value. If not provided it uses the first item.
 
         """
         if len(items) == 0:
             raise ValueError("an Enum requires at least 1 item")
-        self.set_default_value_mode(DefaultValue.Static, items[0])
+        if default is AUTO:
+            default = items[0]
+        elif default not in items:
+            raise ValueError("Enum default must be in the set of items")
+        self.set_default_value_mode(DefaultValue.Static, default)
         self.set_validate_mode(Validate.Enum, items)
 
     @property
@@ -72,7 +80,9 @@ class Enum(Member):
         if len(newitems) == 0:
             raise ValueError("an Enum requires at least 1 item")
         clone = self.clone()
-        clone.set_default_value_mode(DefaultValue.Static, newitems[0])
+        old_default = clone.default_value_mode[1]
+        if old_default not in newitems:
+            clone.set_default_value_mode(DefaultValue.Static, newitems[0])
         clone.set_validate_mode(Validate.Enum, newitems)
         return clone
 

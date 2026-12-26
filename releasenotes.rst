@@ -1,6 +1,11 @@
 Atom Release Notes
 ==================
 
+0.14.2 - Unreleased
+-------------------
+
+- allow specifying default with Enum member PR #284
+
 0.14.1 - 03/11/2026
 -------------------
 

@@ -37,3 +37,17 @@ def test_enum():
 
     with pytest.raises(ValueError):
         Enum()
+
+
+def test_enum_default():
+    """Test enum default value handling"""
+    e = Enum("a", "b", "c", default="c")
+    assert e.default_value_mode[1] == "c"
+
+    e_rem = e.removed("b")
+    assert e_rem.items == ("a", "c")
+    assert e.default_value_mode[1] == "c"
+
+    with pytest.raises(ValueError) as excinfo:
+        Enum("a", "b", default="c")
+    assert "Enum default must be in the set of items" in excinfo.exconly()
